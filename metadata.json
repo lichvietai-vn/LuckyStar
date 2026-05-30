@@ -1,0 +1,6 @@
+{
+  "name": "LuckyStar - Xổ Số Miền Nam Cao Cấp",
+  "description": "Cổng thông tin tra cứu kết quả xổ số kiến thiết Miền Nam, tường thuật trực tiếp, phân tích thống kê Lô Gan, thiết kế in vé và dự đoán số VIP tích hợp AI Gemini.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
