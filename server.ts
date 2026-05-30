@@ -117,6 +117,22 @@ app.post('/api/results/sync', (req, res) => {
       });
     }
 
+    if (req.body.deleteId) {
+      const currentSynced = getSyncedDraws();
+      const updatedSyncedList = currentSynced.filter(d => d.id !== req.body.deleteId);
+      const isSaved = saveSyncedDraws(updatedSyncedList);
+      if (!isSaved) {
+        throw new Error('Ghi file synced_draws.json thất bại tại server.');
+      }
+      const totalActive = mockLotteryDraws.length + updatedSyncedList.filter(d => !mockLotteryDraws.some(m => m.id === d.id)).length;
+      return res.json({
+        success: true,
+        message: `Đã xóa thành công kết quả đài quay!`,
+        totalSyncedCount: updatedSyncedList.length,
+        totalActiveCount: totalActive
+      });
+    }
+
     if (!draws) {
       return res.status(400).json({
         success: false,
