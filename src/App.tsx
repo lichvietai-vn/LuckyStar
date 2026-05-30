@@ -123,7 +123,7 @@ export default function App() {
 
           {activeTab === 'admin' && (
             <div className="animate-fade-in py-2">
-              <AdminPanel showToast={showToast} />
+              <AdminPanel showToast={showToast} setActiveTab={setActiveTab} />
             </div>
           )}
         </div>
