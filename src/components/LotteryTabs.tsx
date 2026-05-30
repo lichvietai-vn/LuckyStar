@@ -8,6 +8,15 @@ interface LotteryTabsProps {
   showToast: (msg: string) => void;
 }
 
+function removeVietnameseTones(str: string): string {
+  return str
+    .normalize('NFD') // Decompose combined graphemes into key letters + diacritics
+    .replace(/[\u0300-\u036f]/g, '') // Remove diacritical marks
+    .replace(/đ/g, 'd')
+    .replace(/Đ/g, 'd')
+    .toLowerCase();
+}
+
 export default function LotteryTabs({ draws, showToast }: LotteryTabsProps) {
   const [selectedDateFilter, setSelectedDateFilter] = useState<string>('2026-05-30');
   const [selectedRegion, setSelectedRegion] = useState<'all' | 'south' | 'central' | 'north'>('south');
@@ -24,7 +33,24 @@ export default function LotteryTabs({ draws, showToast }: LotteryTabsProps) {
     return draws.filter(draw => {
       const matchDate = draw.date === selectedDateFilter;
       const matchRegion = selectedRegion === 'all' || draw.region === selectedRegion;
-      const matchSearch = draw.province.toLowerCase().includes(searchProvince.toLowerCase());
+      
+      const query = removeVietnameseTones(searchProvince).trim();
+      const provinceClean = removeVietnameseTones(draw.province);
+      
+      // Smart abbreviation match
+      let matchSearch = provinceClean.includes(query);
+      if (!matchSearch && query) {
+        if (query === 'tphcm' || query === 'tp hcm' || query === 'hcm') {
+          matchSearch = provinceClean.includes('ho chi minh');
+        } else if (query === 'bp') {
+          matchSearch = provinceClean.includes('binh phuoc');
+        } else if (query === 'la') {
+          matchSearch = provinceClean.includes('long an');
+        } else if (query === 'hg') {
+          matchSearch = provinceClean.includes('hau giang');
+        }
+      }
+      
       return matchDate && matchRegion && matchSearch;
     });
   }, [draws, selectedDateFilter, selectedRegion, searchProvince]);
